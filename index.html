@@ -1,215 +1,455 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hit & Blow PVP</title>
-    <style>
-        body { font-family: sans-serif; background: #f0f2f5; text-align: center; color: #333; padding: 20px; }
-        .container { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        h1 { margin-top: 0; color: #1e3a8a; }
-        .screen { display: none; }
-        .active { display: block; }
-        input[type="password"], input[type="text"] { width: 80%; padding: 10px; font-size: 18px; text-align: center; border: 2px solid #ddd; border-radius: 6px; margin: 15px 0; }
-        button { background: #2563eb; color: white; border: none; padding: 10px 24px; font-size: 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        button:hover { background: #1d4ed8; }
-        .timer { font-size: 32px; font-weight: bold; color: #dc2626; margin: 15px 0; }
-        .history-container { display: flex; justify-content: space-between; margin-top: 25px; border-top: 2px solid #eee; padding-top: 15px; }
-        .history-column { width: 48%; background: #f8fafc; border-radius: 6px; padding: 10px; text-align: left; box-sizing: border-box; }
-        .history-column h3 { margin-top: 0; font-size: 14px; color: #475569; text-align: center; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
-        .log-item { font-family: monospace; font-size: 14px; background: white; padding: 4px 8px; margin: 4px 0; border-radius: 4px; border: 1px solid #e2e8f0; }
-        .error-msg { color: #dc2626; font-size: 14px; font-weight: bold; margin-bottom: 10px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="
+    width=device-width,
+    initial-scale=1.0,
+    maximum-scale=1.0,
+    user-scalable=no
+  ">
+  <title>Hit & Blow PVP</title>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      background: #f0f2f5;
+      font-family: sans-serif;
+    }
+    body {
+      padding: 8px;
+      box-sizing: border-box;
+      color: #333;
+      text-align: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      box-sizing: border-box;
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      color: #1e3a8a;
+      font-size: 20px;
+    }
+    h2 {
+      margin: 5px 0;
+      font-size: 18px;
+    }
+    p {
+      margin: 5px 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .screen {
+      display: none;
+    }
+    .active {
+      display: block;
+    }
+    .display-box {
+      width: 90%;
+      margin: 10px auto;
+      padding: 8px;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 6px;
+      text-align: center;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      background: #f8fafc;
+      height: 26px;
+      line-height: 26px;
+      box-sizing: border-box;
+    }
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 280px;
+      margin: 12px auto;
+      box-sizing: border-box;
+    }
+    .key-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .key-btn:active {
+      background: #cbd5e1;
+    }
+    .key-btn:disabled {
+      background: #f1f5f9;
+      color: #cbd5e1;
+    }
+    .key-action {
+      background: #94a3b8;
+      color: white;
+    }
+    .key-action:active {
+      background: #64748b;
+    }
+    .submit-btn {
+      width: 90%;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 5px;
+      box-sizing: border-box;
+    }
+    .submit-btn:hover {
+      background: #1d4ed8;
+    }
+    .timer {
+      font-size: 28px;
+      font-weight: bold;
+      color: #dc2626;
+      margin: 5px 0;
+    }
+    .history-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      border-top: 2px solid #eee;
+      padding-top: 10px;
+      width: 100%;
+    }
+    .history-column {
+      width: 48%;
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 6px;
+      text-align: left;
+      box-sizing: border-box;
+    }
+    .history-column h3 {
+      margin: 0 0 5px 0;
+      font-size: 12px;
+      color: #475569;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 3px;
+    }
+    .log-item {
+      font-family: monospace;
+      font-size: 11px;
+      background: white;
+      padding: 3px;
+      margin: 3px 0;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .error-msg {
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: bold;
+      min-height: 16px;
+      margin-top: 3px;
+    }
+  </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>🔢 Hit & Blow PVP</h1>
+  <h1>🔢 Hit & Blow PVP</h1>
 
-    <!-- 1. プレイヤー1の数字設定 -->
-    <div id="screen-p1-set" class="screen active">
-        <h2>👤 Player 1 の準備</h2>
-        <p>Player 2 に見られないように入力してください。</p>
-        <input type="password" id="p1-secret" maxlength="3" placeholder="重複なし3桁の数字">
-        <div id="error-p1" class="error-msg"></div>
-        <button onclick="setPlayer1()">確定して Player 2 へ</button>
+  <!-- 1. P1設定 -->
+  <div id="screen-p1-set" class="screen active">
+    <h2>👤 Player 1 の準備</h2>
+    <p>相手に見られないように入力してね</p>
+    <div id="p1-display" class="display-box">***</div>
+    <div id="error-p1" class="error-msg"></div>
+    <div class="keyboard" id="kb-p1"></div>
+    <button class="submit-btn" onclick="setPlayer1()">
+      確定して Player 2 へ
+    </button>
+  </div>
+
+  <!-- 2. P2設定 -->
+  <div id="screen-p2-set" class="screen">
+    <h2>👤 Player 2 の準備</h2>
+    <p>相手に見られないように入力してね</p>
+    <div id="p2-display" class="display-box">***</div>
+    <div id="error-p2" class="error-msg"></div>
+    <div class="keyboard" id="kb-p2"></div>
+    <button class="submit-btn" onclick="setPlayer2()">
+      確定してバトル開始！
+    </button>
+  </div>
+
+  <!-- 3. バトル -->
+  <div id="screen-battle" class="screen">
+    <h2 id="current-turn-title">⚔️ Player 1</h2>
+    <div class="timer" id="timer-display">20</div>
+    
+    <div id="battle-display" class="display-box"></div>
+    <div id="error-battle" class="error-msg"></div>
+    <div class="keyboard" id="kb-battle"></div>
+    <button class="submit-btn" onclick="attack()">
+      攻撃！
+    </button>
+
+    <div class="history-container">
+      <div class="history-column">
+        <h3>👤 P1の履歴</h3>
+        <div id="p1-logs"></div>
+      </div>
+      <div class="history-column">
+        <h3>👤 P2の履歴</h3>
+        <div id="p2-logs"></div>
+      </div>
     </div>
+  </div>
 
-    <!-- 2. プレイヤー2の数字設定 -->
-    <div id="screen-p2-set" class="screen">
-        <h2>👤 Player 2 の準備</h2>
-        <p>Player 1 に見られないように入力してください。</p>
-        <input type="password" id="p2-secret" maxlength="3" placeholder="重複なし3桁の数字">
-        <div id="error-p2" class="error-msg"></div>
-        <button onclick="setPlayer2()">確定してバトル開始！</button>
+  <!-- 4. 決着 -->
+  <div id="screen-gameover" class="screen">
+    <h2 id="winner-message" style="
+      color: #16a34a; font-size: 22px;
+    ">🏆 決着！</h2>
+    <div style="
+      margin: 15px 0;
+      text-align: left;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    ">
+      <p><strong>Player 1:</strong> 
+        <span id="reveal-p1" style="
+          font-size:16px;
+          font-weight:bold;
+          letter-spacing:2px;
+        "></span>
+      </p>
+      <p><strong>Player 2:</strong> 
+        <span id="reveal-p2" style="
+          font-size:16px;
+          font-weight:bold;
+          letter-spacing:2px;
+        "></span>
+      </p>
     </div>
-
-    <!-- 3. バトル画面 -->
-    <div id="screen-battle" class="screen">
-        <h2 id="current-turn-title">⚔️ Player 1 のターン</h2>
-        <div class="timer" id="timer-display">20</div>
-        
-        <input type="text" id="guess-input" maxlength="3" placeholder="相手の数字を予想" onkeydown="if(event.key==='Enter') attack()">
-        <div id="error-battle" class="error-msg"></div>
-        <button onclick="attack()">攻撃！</button>
-
-        <div class="history-container">
-            <div class="history-column">
-                <h3>👤 P1の履歴</h3>
-                <div id="p1-logs"></div>
-            </div>
-            <div class="history-column">
-                <h3>👤 P2の履歴</h3>
-                <div id="p2-logs"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. 結果画面 -->
-    <div id="screen-gameover" class="screen">
-        <h2 id="winner-message" style="color: #16a34a; font-size: 28px;">🏆 決着！</h2>
-        <div style="margin: 20px 0; text-align: left; background: #f8fafc; padding: 15px; border-radius: 6px;">
-            <p><strong>Player 1 の数字:</strong> <span id="reveal-p1"></span></p>
-            <p><strong>Player 2 の数字:</strong> <span id="reveal-p2"></span></p>
-        </div>
-        <button onclick="resetGame()" style="background: #10b981;">もう一度遊ぶ</button>
-    </div>
+    <button onclick="resetGame()" style="
+      background: #10b981;
+    " class="submit-btn">もう一度遊ぶ</button>
+  </div>
 </div>
-
 <script>
-    // ゲームデータ管理
-    const LIMIT_TIME = 60;
-    let p1Secret = "";
-    let p2Secret = "";
-    let currentTurn = "Player 1";
-    let remainingTime = LIMIT_TIME;
-    let timerInterval = null;
+  const LIMIT_TIME = 20;
+  let p1Secret = "";
+  let p2Secret = "";
+  let currentTurn = "Player 1";
+  let remainingTime = LIMIT_TIME;
+  let timerInterval = null;
+  let currentInput = "";
 
-    // 画面切り替え関数
-    function showScreen(screenId) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(screenId).classList.add('active');
+  function showScreen(screenId) {
+    const screens = document.querySelectorAll('.screen');
+    screens.forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    currentInput = "";
+    renderKeyboard();
+    updateDisplay();
+  }
+
+  function calculateHB(answer, guess) {
+    let hit = 0, blow = 0;
+    for (let i = 0; i < 3; i++) {
+      if (guess[i] === answer[i]) hit++;
+      else if (answer.includes(guess[i])) blow++;
     }
+    return { hit, blow };
+  }
 
-    // 入力バリデーション（重複なし3桁の数字かチェック）
-    function validateNumber(num) {
-        return num.length === 3 && /^\d+$/.test(num) && new Set(num).size === 3;
+  function renderKeyboard() {
+    const activeScreen = document.querySelector(
+      '.screen.active'
+    );
+    const kbContainer = activeScreen.querySelector(
+      '.keyboard'
+    );
+    if (!kbContainer) return;
+    kbContainer.innerHTML = "";
+    for (let i = 1; i <= 9; i++) {
+      createKeyButton(i.toString(), kbContainer);
     }
+    createKeyButton("⌫", kbContainer, true);
+    createKeyButton("0", kbContainer);
+    createKeyButton("C", kbContainer, true);
+  }
 
-    // Hit & Blow の計算
-    function calculateHB(answer, guess) {
-        let hit = 0;
-        let blow = 0;
-        for (let i = 0; i < 3; i++) {
-            if (guess[i] === answer[i]) {
-                hit++;
-            } else if (answer.includes(guess[i])) {
-                blow++;
-            }
-        }
-        return { hit, blow };
+  function createKeyButton(text, container, isAction = false) {
+    const btn = document.createElement("button");
+    btn.innerText = text;
+    btn.className = isAction ? "key-btn key-action" : "key-btn";
+    if (!isAction) {
+      if (currentInput.length >= 3 || 
+          currentInput.includes(text)) {
+        btn.disabled = true;
+      }
+    } else if ((text === "⌫" || text === "C") && 
+               currentInput.length === 0) {
+      btn.disabled = true;
     }
+    btn.onclick = () => handleKeyPress(text);
+    container.appendChild(btn);
+  }
 
-    // タイマー開始
-    function startTimer() {
+  function handleKeyPress(key) {
+    const errors = document.querySelectorAll('.error-msg');
+    errors.forEach(e => e.innerText = "");
+    if (key === "⌫") {
+      currentInput = currentInput.slice(0, -1);
+    } else if (key === "C") {
+      currentInput = "";
+    } else if (currentInput.length < 3 && 
+               !currentInput.includes(key)) {
+      currentInput += key;
+    }
+    updateDisplay();
+    renderKeyboard();
+  }
+
+  function updateDisplay() {
+    const activeScreen = document.querySelector(
+      '.screen.active'
+    );
+    const display = activeScreen.querySelector(
+      '.display-box'
+    );
+    if (!display) return;
+    if (activeScreen.id === "screen-p1-set" || 
+        activeScreen.id === "screen-p2-set") {
+      display.innerText = "*".repeat(currentInput.length);
+    } else {
+      display.innerText = currentInput;
+    }
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    remainingTime = LIMIT_TIME;
+    document.getElementById("timer-display").innerText = 
+      remainingTime;
+    timerInterval = setInterval(() => {
+      remainingTime--;
+      document.getElementById("timer-display").innerText = 
+        remainingTime;
+      if (remainingTime <= 0) {
         clearInterval(timerInterval);
-        remainingTime = LIMIT_TIME;
-        document.getElementById("timer-display").innerText = remainingTime;
-        document.getElementById("timer-display").style.color = "#dc2626";
+        timeOut();
+      }
+    }, 1000);
+  }
 
-        timerInterval = setInterval(() => {
-            remainingTime--;
-            document.getElementById("timer-display").innerText = remainingTime;
+  function timeOut() {
+    const targetId = currentTurn === "Player 1" ? 
+      "p1-logs" : "p2-logs";
+    const logContainer = document.getElementById(targetId);
+    logContainer.innerHTML = `
+      <div class="log-item" style="color:#94a3b8;">
+        ⏰ 時間切れ
+      </div>
+    ` + logContainer.innerHTML;
+    switchTurn();
+  }
 
-            if (remainingTime <= 0) {
-                clearInterval(timerInterval);
-                timeOut();
-            }
-        }, 1000);
+  function switchTurn() {
+    currentTurn = currentTurn === "Player 1" ? 
+      "Player 2" : "Player 1";
+    document.getElementById("current-turn-title").innerText = 
+      `⚔️ ${currentTurn}`;
+    showScreen("screen-battle");
+    startTimer();
+  }
+
+  function setPlayer1() {
+    if (currentInput.length === 3) {
+      p1Secret = currentInput;
+      showScreen("screen-p2-set");
+    } else {
+      document.getElementById("error-p1").innerText = 
+        "❌ 3桁入力してね";
     }
+  }
 
-    // 時間切れ処理
-    function timeOut() {
-        const logContainer = currentTurn === "Player 1" ? document.getElementById("p1-logs") : document.getElementById("p2-logs");
-        logContainer.innerHTML = `<div class="log-item" style="color:#94a3b8;">⏰ 時間切れパス</div>` + logContainer.innerHTML;
-        
-        switchTurn();
+  function setPlayer2() {
+    if (currentInput.length === 3) {
+      p2Secret = currentInput;
+      showScreen("screen-battle");
+      startTimer();
+    } else {
+      document.getElementById("error-p2").innerText = 
+        "❌ 3桁入力してね";
     }
+  }
 
-    // ターン交代
-    function switchTurn() {
-        currentTurn = currentTurn === "Player 1" ? "Player 2" : "Player 1";
-        document.getElementById("current-turn-title").innerText = `⚔️ ${currentTurn} のターン`;
-        document.getElementById("guess-input").value = "";
-        document.getElementById("error-battle").innerText = "";
-        startTimer();
+  function attack() {
+    if (currentInput.length !== 3) {
+      document.getElementById("error-battle").innerText = 
+        "❌ 3桁予想してね";
+      return;
     }
-
-    // 各ステージのアクション
-    function setPlayer1() {
-        const input = document.getElementById("p1-secret").value;
-        if (validateNumber(input)) {
-            p1Secret = input;
-            showScreen("screen-p2-set");
-        } else {
-            document.getElementById("error-p1").innerText = "❌ 重複のない3桁の数字を正しく入力してください。";
-        }
+    clearInterval(timerInterval);
+    const targetSecret = currentTurn === "Player 1" ? 
+      p2Secret : p1Secret;
+    const result = calculateHB(targetSecret, currentInput);
+    const targetId = currentTurn === "Player 1" ? 
+      "p1-logs" : "p2-logs";
+    const logContainer = document.getElementById(targetId);
+    logContainer.innerHTML = `
+      <div class="log-item">
+        [${currentInput}]➡${result.hit}H${result.blow}B
+      </div>
+    ` + logContainer.innerHTML;
+    
+    if (result.hit === 3) {
+      document.getElementById("winner-message").innerText = 
+        `🏆 ${currentTurn} の勝利！`;
+      document.getElementById("reveal-p1").innerText = 
+        p1Secret;
+      document.getElementById("reveal-p2").innerText = 
+        p2Secret;
+      showScreen("screen-gameover");
+    } else {
+      switchTurn();
     }
+  }
 
-    function setPlayer2() {
-        const input = document.getElementById("p2-secret").value;
-        if (validateNumber(input)) {
-            p2Secret = input;
-            showScreen("screen-battle");
-            startTimer();
-        } else {
-            document.getElementById("error-p2").innerText = "❌ 重複のない3桁の数字を正しく入力してください。";
-        }
-    }
-
-    function attack() {
-        const guess = document.getElementById("guess-input").value;
-        if (!validateNumber(guess)) {
-            document.getElementById("error-battle").innerText = "❌ 重複のない3桁の数字を入力してください。";
-            return;
-        }
-
-        clearInterval(timerInterval); // 判定中はタイマーを一時停止
-
-        const targetSecret = currentTurn === "Player 1" ? p2Secret : p1Secret;
-        const result = calculateHB(targetSecret, guess);
-
-        // 履歴の追加（新しいものを上に）
-        const logContainer = currentTurn === "Player 1" ? document.getElementById("p1-logs") : document.getElementById("p2-logs");
-        logContainer.innerHTML = `<div class="log-item">［${guess}］ ➡️ ${result.hit}H ${result.blow}B</div>` + logContainer.innerHTML;
-
-        // 勝利判定
-        if (result.hit === 3) {
-            document.getElementById("winner-message").innerText = `🏆 決着！ ${currentTurn} の勝利です！`;
-            document.getElementById("reveal-p1").innerText = p1Secret;
-            document.getElementById("reveal-p2").innerText = p2Secret;
-            showScreen("screen-gameover");
-        } else {
-            switchTurn();
-        }
-    }
-
-    function resetGame() {
-        p1Secret = "";
-        p2Secret = "";
-        currentTurn = "Player 1";
-        document.getElementById("p1-secret").value = "";
-        document.getElementById("p2-secret").value = "";
-        document.getElementById("guess-input").value = "";
-        document.getElementById("p1-logs").innerHTML = "";
-        document.getElementById("p2-logs").innerHTML = "";
-        document.getElementById("error-p1").innerText = "";
-        document.getElementById("error-p2").innerText = "";
-        document.getElementById("error-battle").innerText = "";
-        document.getElementById("current-turn-title").innerText = "⚔️ Player 1 のターン";
-        showScreen("screen-p1-set");
-    }
+  function resetGame() {
+    p1Secret = "";
+    p2Secret = "";
+    currentTurn = "Player 1";
+    document.getElementById("p1-logs").innerHTML = "";
+    document.getElementById("p2-logs").innerHTML = "";
+    document.getElementById("current-turn-title").innerText = 
+      "⚔️ Player 1";
+    showScreen("screen-p1-set");
+  }
+  renderKeyboard();
 </script>
-
 </body>
 </html>

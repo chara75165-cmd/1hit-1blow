@@ -54,20 +54,14 @@
     .active {
       display: block;
     }
-    .display-box {
-      width: 90%;
-      margin: 10px auto;
-      padding: 8px;
-      font-size: 22px;
+    /* 窓を消し、文字自体を大きく綺麗に並べるスタイル */
+    .num-text {
+      font-size: 28px;
       font-weight: bold;
-      letter-spacing: 6px;
-      text-align: center;
-      border: 2px solid #ddd;
-      border-radius: 6px;
-      background: #f8fafc;
-      height: 26px;
-      line-height: 26px;
-      box-sizing: border-box;
+      letter-spacing: 8px;
+      margin: 10px 0;
+      height: 35px;
+      color: #1e293b;
     }
     .keyboard {
       display: grid;
@@ -180,7 +174,7 @@
   <div id="screen-p1-set" class="screen active">
     <h2>👤 Player 1 の準備</h2>
     <p>相手に見られないように入力してね</p>
-    <div id="p1-display" class="display-box">***</div>
+    <div id="p1-display" class="num-text"></div>
     <div id="error-p1" class="error-msg"></div>
     <div class="keyboard" id="kb-p1"></div>
     <button class="submit-btn" onclick="setPlayer1()">
@@ -192,7 +186,7 @@
   <div id="screen-p2-set" class="screen">
     <h2>👤 Player 2 の準備</h2>
     <p>相手に見られないように入力してね</p>
-    <div id="p2-display" class="display-box">***</div>
+    <div id="p2-display" class="num-text"></div>
     <div id="error-p2" class="error-msg"></div>
     <div class="keyboard" id="kb-p2"></div>
     <button class="submit-btn" onclick="setPlayer2()">
@@ -203,9 +197,9 @@
   <!-- 3. バトル -->
   <div id="screen-battle" class="screen">
     <h2 id="current-turn-title">⚔️ Player 1</h2>
-    <div class="timer" id="timer-display">20</div>
+    <div class="timer" id="timer-display">60</div>
     
-    <div id="battle-display" class="display-box"></div>
+    <div id="battle-display" class="num-text"></div>
     <div id="error-battle" class="error-msg"></div>
     <div class="keyboard" id="kb-battle"></div>
     <button class="submit-btn" onclick="attack()">
@@ -258,7 +252,8 @@
   </div>
 </div>
 <script>
-  const LIMIT_TIME = 20;
+  // 制限時間を60秒に変更
+  const LIMIT_TIME = 60;
   let p1Secret = "";
   let p2Secret = "";
   let currentTurn = "Player 1";
@@ -338,14 +333,17 @@
       '.screen.active'
     );
     const display = activeScreen.querySelector(
-      '.display-box'
+      '.num-text'
     );
     if (!display) return;
     if (activeScreen.id === "screen-p1-set" || 
         activeScreen.id === "screen-p2-set") {
-      display.innerText = "*".repeat(currentInput.length);
+      // 入力がない時は空欄ではなくアンダーバーでガイドを表示
+      display.innerText = currentInput.length > 0 ? 
+        "*".repeat(currentInput.length) : "___";
     } else {
-      display.innerText = currentInput;
+      display.innerText = currentInput.length > 0 ? 
+        currentInput : "___";
     }
   }
 
